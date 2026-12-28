@@ -1,7 +1,9 @@
-"""Builds the Midnight theme's wallpapers and preview card.
+# -*- coding: utf-8 -*-
+"""Builds the Midnight theme's wallpapers and preview card from tools/moth.png.
 
-Needs the WinLocker.svg skull rendered white on transparent as skull_white.png
-(Chrome headless with --default-background-color=00000000); see README.
+The cicada is the stock HyperOS / MIUI moth wallpaper, drawn white on #050505
+(1-cicada.png) and in the #f3d4f7 accent with a lavender glow (2-cicada-accent.png).
+Needs numpy and Pillow; Arista Pro ExtraLight is used for the preview when present.
 """
 import os
 import numpy as np
@@ -9,130 +11,183 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
-MID = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "midnight")
 
-os.makedirs(os.path.join(REPO, "backgrounds"), exist_ok=True)
-rng = np.random.default_rng(20261227)
+W, H = 1220, 2712
+BASE = (5, 5, 5)          # #050505  --bg-4, darkest allowed colour
+BG2 = (15, 15, 15)        # #0f0f0f  --bg-2
+ACCENT = (243, 212, 247)  # #f3d4f7  --text-2, accent
+TEXT1 = (239, 233, 241)   # #efe9f1  --text-1
+TEXT3 = (204, 178, 205)   # #ccb2cd  --text-3
+PURPLE = (179, 139, 210)  # #b38bd2  --purple-2
+ACTIVE = (28, 32, 39)     # #1c2027  --active over #050505
+MUTED = (121, 128, 145)   # --text-4 lifted for contrast, as Omalauncher renders it
+DIM = (126, 119, 138)
+TEXT_ON_ACCENT = (5, 5, 5)  # --text-0 = --bg-4
 
-# Palette
-BASE = (5, 5, 5)            # #050505  bg-4
-SURFACE = (15, 15, 15)      # #0f0f0f  bg-2
-PURPLE = (179, 139, 210)    # #b38bd2  purple-2
-CYAN = (36, 178, 232)       # #24b2e8  blue-1 / accent
-TEXT = (239, 233, 241)      # #efe9f1  text-1
-TEXT2 = (243, 212, 247)     # #f3d4f7  text-2
-TEXT3 = (204, 178, 205)     # #ccb2cd  text-3
-MUTED = (87, 97, 117)       # #576175  text-4
+rng = np.random.default_rng(20261228)
 
 
-def build_wallpaper(with_skull: bool):
-    W, H = 1220, 2712
+def over(img, color, amount):
+    """Blend float RGB image (0..255) toward color by amount (HxW or scalar)."""
+    col = np.array(color, dtype=np.float32)
+    a = amount[..., None] if amount.ndim == 2 else amount
+    return img + (col - img) * a
+
+
+def blur(arr, radius):
+    """Gaussian blur a float 0..1 array."""
+    im = Image.fromarray(np.clip(arr * 255.0, 0, 255).astype(np.uint8), "L")
+    return np.asarray(im.filter(ImageFilter.GaussianBlur(radius)), dtype=np.float32) / 255.0
+
+
+def load_mask():
+    src = Image.open(os.path.join(HERE, "moth.png")).convert("L")
+    mask = src.resize((W, H), Image.LANCZOS)
+    m = np.asarray(mask, dtype=np.float32) / 255.0
+    # drop the 1..8/255 JPEG mush of the stock file so only the line work remains
+    floor = 9.0 / 255.0
+    return np.clip((m - floor) / (1.0 - floor), 0.0, 1.0)
+
+
+def build_original(m):
+    """Stock cicada: white line work on the #050505 floor."""
+    img = np.full((H, W, 3), BASE, dtype=np.float32)
+    img = over(img, (250, 247, 252), m)
+    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB")
+
+
+def build_accent(m):
+    """The same cicada in the #f3d4f7 accent, with a restrained plum halo."""
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    img = np.zeros((H, W, 3), dtype=np.float32)
-    img[:] = BASE
+    img = np.full((H, W, 3), BASE, dtype=np.float32)
 
-    def add_glow(color, cx, cy, sx, sy, peak):
-        g = np.exp(-(((xx - cx) / sx) ** 2 + ((yy - cy) / sy) ** 2) / 2.0)[..., None] * peak
-        col = np.array(color, dtype=np.float32)
-        img[:] += (255.0 - img) * g * (col / 255.0)
+    # broad, very dark plum wash behind the moth
+    wash = np.exp(-0.5 * (((xx - 610) / 430) ** 2 + ((yy - 1370) / 330) ** 2)) * 0.13
+    img = over(img, PURPLE, wash)
 
-    # soft ambient light around the skull and faint rim lights in the corners
-    add_glow(PURPLE, 610, 1480, 420, 470, 0.24)
-    add_glow(CYAN, 610, 1510, 230, 270, 0.09)
-    add_glow(PURPLE, 1020, 2260, 380, 360, 0.09)
-    add_glow(CYAN, 120, 300, 300, 340, 0.045)
+    # tighter glow hugging the line work
+    halo = 0.58 * blur(m, 8) + 0.40 * blur(m, 22) + 0.26 * blur(m, 52)
+    halo = np.clip(halo, 0.0, 1.0)
+    img = over(img, (212, 176, 232), halo * 0.82)
 
-    im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    # the line work itself in the accent colour
+    img = over(img, ACCENT, m)
 
-    if with_skull:
-        skull = Image.open(os.path.join(MID, "skull_white.png")).convert("RGBA")
-        skull = skull.crop(skull.getchannel("A").getbbox())
-        target_h = 590
-        target_w = round(skull.width * target_h / skull.height)
-        skull = skull.resize((target_w, target_h), Image.LANCZOS)
-        mask = skull.getchannel("A")
-
-        # centered in the gap between the widget grid and the dock strip
-        cx, cy = 610, 1490
-        x0, y0 = cx - target_w // 2, cy - target_h // 2
-
-        # halo behind the skull (blurred mask, pastel purple)
-        halo_a = Image.new("L", (W, H), 0)
-        halo_a.paste(mask, (x0, y0))
-        for radius, strength in ((70, 0.16), (28, 0.22), (10, 0.20)):
-            blurred = halo_a.filter(ImageFilter.GaussianBlur(radius))
-            arr = np.asarray(blurred, dtype=np.float32) * strength
-            layer = np.zeros((H, W, 4), dtype=np.uint8)
-            layer[..., 0], layer[..., 1], layer[..., 2] = PURPLE
-            layer[..., 3] = np.clip(arr, 0, 255).astype(np.uint8)
-            im.alpha_composite(Image.fromarray(layer, "RGBA"))
-
-        # crisp skull, slightly off-white
-        fg = Image.new("RGBA", (target_w, target_h), TEXT + (0,))
-        fg.putalpha(mask.point(lambda v: int(v * 0.95)))
-        im.alpha_composite(fg, (x0, y0))
-
-    arr = np.asarray(im.convert("RGB"), dtype=np.float32)
-    noise = rng.normal(0.0, 1.35, size=(H, W, 1)).astype(np.float32)
-    arr = np.clip(arr + noise, 0, 255)
+    # a whisper of grain so the glow does not band; nothing dips below #050505
+    arr = np.clip(img + rng.normal(0.0, 0.7, (H, W, 1)), 0, 255)
+    arr = np.maximum(arr, BASE[0])
     return Image.fromarray(arr.astype(np.uint8), "RGB")
 
 
-def make_preview(wall):
-    W, H = 1600, 1000
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    img = np.zeros((H, W, 3), dtype=np.float32)
+def font(paths, size):
+    for p in paths:
+        if os.path.exists(p):
+            return ImageFont.truetype(p, size)
+    return ImageFont.load_default()
+
+
+def tracked(d, x, y, text, f, fill, spacing):
+    for ch in text:
+        d.text((x, y), ch, font=f, fill=fill)
+        x += d.textlength(ch, font=f) + spacing
+    return x
+
+
+def make_preview(orig, accent):
+    PW, PH = 1600, 1000
+    yy, xx = np.mgrid[0:PH, 0:PW].astype(np.float32)
+    img = np.zeros((PH, PW, 3), dtype=np.float32)
     img[:] = BASE
     for color, cx, cy, sx, sy, peak in (
-        (PURPLE, 1270, 520, 360, 420, 0.34),
-        (CYAN, 1320, 560, 170, 200, 0.13),
-        (PURPLE, 260, 880, 340, 240, 0.08),
+        (PURPLE, 1400, 470, 360, 430, 0.22),
+        (ACCENT, 1200, 700, 210, 240, 0.07),
+        (PURPLE, 170, 940, 360, 250, 0.08),
     ):
-        g = np.exp(-(((xx - cx) / sx) ** 2 + ((yy - cy) / sy) ** 2) / 2.0)[..., None] * peak
-        img += (255.0 - img) * g * (np.array(color, dtype=np.float32) / 255.0)
-    im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
-
-    # phone-ish wallpaper on the right
-    pw, ph = 380, 844
-    tile = wall.resize((pw, ph), Image.LANCZOS).convert("RGBA")
-    tx, ty = 1120, 78
-    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(glow).rounded_rectangle((tx - 10, ty - 10, tx + pw + 10, ty + ph + 10), radius=34, fill=PURPLE + (90,))
-    im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(26)))
-    mask = Image.new("L", (pw, ph), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, pw - 1, ph - 1), radius=26, fill=255)
-    im.paste(tile, (tx, ty), mask)
+        g = np.exp(-0.5 * (((xx - cx) / sx) ** 2 + ((yy - cy) / sy) ** 2)) * peak
+        img = over(img, color, g)
+    arr = np.clip(img + rng.normal(0.0, 0.7, (PH, PW, 1)), 0, 255)
+    arr = np.maximum(arr, BASE[0])
+    im = Image.fromarray(arr.astype(np.uint8), "RGB").convert("RGBA")
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((tx, ty, tx + pw - 1, ty + ph - 1), radius=26, outline=MUTED + (150,), width=2)
 
+    # fonts
     font_dir = r"C:\Users\among\AppData\Local\Microsoft\Windows\Fonts"
     arista = os.path.join(font_dir, "AristaPro-ExtraLight.ttf")
-    if not os.path.exists(arista):
-        arista = r"C:\Windows\Fonts\consola.ttf"
-    f_title = ImageFont.truetype(arista, 150)
-    f_sub = ImageFont.truetype(arista, 44)
-    f_small = ImageFont.truetype(r"C:\Windows\Fonts\consola.ttf", 22)
+    arista_paths = [arista, r"C:\Windows\Fonts\consola.ttf"]
+    mono_paths = [r"C:\Windows\Fonts\consola.ttf", r"C:\Windows\Fonts\cour.ttf"]
+    f_over = font(mono_paths, 19)
+    f_title = font(arista_paths, 162)
+    f_sub = font(arista_paths, 41)
+    f_mono = font(mono_paths, 21)
+    f_chip = font(mono_paths, 17)
+    f_pill = font(mono_paths, 27)
+    f_small = font(mono_paths, 18)
 
-    x = 96
-    d.text((x, 232), "Midnight", font=f_title, fill=TEXT2)
-    sub = "an omarchy theme for omalauncher"
-    sx = x + 6
-    for ch in sub:
-        d.text((sx, 428), ch, font=f_sub, fill=TEXT3)
-        sx += d.textlength(ch, font=f_sub) + 3.2
+    # left column
+    x = 84
+    tracked(d, x, 92, "OMARCHY THEME  /  OMALAUNCHER", f_over, (150, 140, 160), 2.6)
+    d.text((x - 6, 136), "Midnight", font=f_title, fill=ACCENT)
+    tracked(d, x, 342, "an omarchy theme for omalauncher", f_sub, TEXT3, 2.4)
 
-    chips = [("#0a0a0a", (10, 10, 10)), ("#0f0f0f", SURFACE), ("#576175", MUTED),
-             ("#24b2e8", CYAN), ("#4ab494", (74, 180, 148)), ("#da7d9b", (218, 125, 155)),
-             ("#c9ab56", (201, 171, 86)), ("#b38bd2", PURPLE), ("#efe9f1", TEXT), ("#f3d4f7", TEXT2)]
-    size, gap = 74, 16
+    d.line((x, 420, 706, 420), fill=(38, 33, 46), width=2)
+    d.text((x, 444), "near-black #050505 · panels #0a0a0a", font=f_mono, fill=MUTED)
+    d.text((x, 476), "lavender accent #f3d4f7 · dusty text #ccb2cd", font=f_mono, fill=MUTED)
+
+    # palette chips: 4 x 2
+    tracked(d, x, 546, "PALETTE", f_over, (150, 140, 160), 2.6)
+    chips = [
+        ("#050505", BASE), ("#0a0a0a", (10, 10, 10)), ("#0f0f0f", BG2), ("#1c2027", ACTIVE),
+        ("#576175", (87, 97, 117)), ("#ccb2cd", TEXT3), ("#f3d4f7", ACCENT), ("#efe9f1", TEXT1),
+    ]
+    size, gap = 84, 16
     for i, (lab, c) in enumerate(chips):
-        bx = x + (i % 5) * (size + gap)
-        by = 540 + (i // 5) * (size + 10 + 34)
-        d.rounded_rectangle((bx, by, bx + size, by + size), radius=16, fill=c, outline=(48, 52, 62), width=2)
-        d.text((bx + 2, by + size + 8), lab, font=f_small, fill=MUTED)
+        bx = x + (i % 4) * (size + gap)
+        by = 586 + (i // 4) * (size + 42)
+        d.rounded_rectangle((bx, by, bx + size, by + size), radius=16, fill=c, outline=(46, 40, 54), width=2)
+        if lab == "#f3d4f7":
+            d.rounded_rectangle((bx - 2, by - 2, bx + size + 2, by + size + 2), radius=18, outline=ACCENT, width=2)
+        d.text((bx + 2, by + size + 8), lab, font=f_chip, fill=DIM)
 
-    d.text((x, 790), "from refact0r's midnight-discord, in the user's colours", font=f_small, fill=MUTED)
-    d.text((x, 828), "bg #050505 / panels #0a0a0a / accent #24b2e8", font=f_small, fill=MUTED)
+    # accent callout pill
+    px, py, pw, ph = 520, 600, 220, 132
+    pill = Image.new("RGBA", (PW, PH), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(pill)
+    pd.rounded_rectangle((px - 4, py - 4, px + pw + 4, py + ph + 4), radius=30, fill=ACCENT + (70,))
+    im.alpha_composite(pill.filter(ImageFilter.GaussianBlur(18)))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((px, py, px + pw, py + ph), radius=26, fill=ACCENT)
+    d.text((px + 18, py + 30), "accent", font=f_chip, fill=(92, 74, 102))
+    d.text((px + 18, py + 60), "#f3d4f7", font=f_pill, fill=TEXT_ON_ACCENT)
+    d.text((px + 4, py + ph + 14), "243, 212, 247", font=f_chip, fill=DIM)
+
+    d.text((x, 916), "from refact0r's midnight-discord, in the author's colours", font=f_small, fill=DIM)
+    d.text((x, 946), "no pure black — #050505 is the floor", font=f_small, fill=(100, 94, 112))
+
+    # two phone mocks on the right
+    phone_w = 286
+    phone_h = round(phone_w * H / W)
+    top = 118
+    lefts = [946, 1262]
+    for wallpaper, left, selected in ((orig, lefts[0], False), (accent, lefts[1], True)):
+        tile = wallpaper.resize((phone_w, phone_h), Image.LANCZOS).convert("RGBA")
+        glow = Image.new("RGBA", (PW, PH), (0, 0, 0, 0))
+        gd = ImageDraw.Draw(glow)
+        color = ACCENT if selected else PURPLE
+        gd.rounded_rectangle((left - 12, top - 12, left + phone_w + 12, top + phone_h + 12), radius=40, fill=color + (70 if selected else 48,))
+        im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(30)))
+        mask = Image.new("L", (phone_w, phone_h), 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, phone_w - 1, phone_h - 1), radius=30, fill=255)
+        im.paste(tile, (left, top), mask)
+        d = ImageDraw.Draw(im)
+        outline = (104, 84, 118) if selected else (56, 48, 66)
+        d.rounded_rectangle((left, top, left + phone_w - 1, top + phone_h - 1), radius=30, outline=outline, width=2)
+        label = "cicada · accent" if selected else "cicada"
+        lw = d.textlength(label, font=f_small)
+        d.text((left + (phone_w - lw) / 2, top + phone_h + 22), label, font=f_small, fill=ACCENT if selected else (180, 168, 190))
+
+    note = "both wallpapers are in backgrounds/"
+    nw = d.textlength(note, font=f_chip)
+    d.text(((lefts[0] + lefts[1] + phone_w) / 2 - nw / 2, top + phone_h + 62), note, font=f_chip, fill=DIM)
 
     path = os.path.join(REPO, "preview.png")
     im.convert("RGB").save(path, optimize=True)
@@ -140,14 +195,17 @@ def make_preview(wall):
 
 
 if __name__ == "__main__":
-    wall = build_wallpaper(with_skull=True)
-    p1 = os.path.join(REPO, "backgrounds", "1-midnight.png")
-    wall.save(p1, optimize=True)
-    print("wallpaper:", p1, wall.size, os.path.getsize(p1), "bytes")
+    os.makedirs(os.path.join(REPO, "backgrounds"), exist_ok=True)
+    mask = load_mask()
 
-    void = build_wallpaper(with_skull=False)
-    p2 = os.path.join(REPO, "backgrounds", "2-void.png")
-    void.save(p2, optimize=True)
-    print("wallpaper:", p2, void.size, os.path.getsize(p2), "bytes")
+    orig = build_original(mask)
+    p1 = os.path.join(REPO, "backgrounds", "1-cicada.png")
+    orig.save(p1, optimize=True)
+    print("wallpaper:", p1, orig.size, os.path.getsize(p1), "bytes")
 
-    make_preview(wall)
+    accent = build_accent(mask)
+    p2 = os.path.join(REPO, "backgrounds", "2-cicada-accent.png")
+    accent.save(p2, optimize=True)
+    print("wallpaper:", p2, accent.size, os.path.getsize(p2), "bytes")
+
+    make_preview(orig, accent)
