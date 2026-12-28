@@ -7,7 +7,7 @@ panels, dusty lavender text and the `#f3d4f7` accent (`243, 212, 247`, Discord's
 
 ![Midnight](preview.png)
 
-<img src="docs/home.jpg" width="320" alt="Midnight on the Omalauncher home screen">
+<img src="docs/home.jpg" width="320" alt="Midnight on the Omalauncher home screen"> <img src="docs/home-accent.jpg" width="320" alt="Midnight with the accent cicada wallpaper">
 
 ## Install
 
@@ -29,7 +29,8 @@ updates it from here.
 | `backgrounds/1-cicada.png` | 1220×2712 wallpaper: the stock HyperOS cicada in white on the `#050505` floor |
 | `backgrounds/2-cicada-accent.png` | The same cicada drawn in the `#f3d4f7` accent with a restrained plum halo — pick whichever you like in `обои` |
 | `preview.png` | The card Omalauncher shows in its theme picker (shows both wallpapers) |
-| `docs/home.jpg` | Midnight on the home screen (POCO X6 5G, Omalauncher 1.22.0) |
+| `docs/home.jpg` | Midnight on the home screen, white cicada (POCO X6 5G, Omalauncher 1.22.0) |
+| `docs/home-accent.jpg` | The same home screen with the accent cicada wallpaper |
 | `tools/moth.png` | The stock 575×1278 cicada source, for `make_assets.py` |
 | `tools/make_assets.py` | The script that draws both wallpapers and the preview from `tools/moth.png` |
 
