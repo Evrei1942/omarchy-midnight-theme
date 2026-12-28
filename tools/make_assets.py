@@ -2,8 +2,10 @@
 """Builds the Midnight theme's wallpapers and preview card from tools/moth.png.
 
 The cicada is the stock HyperOS / MIUI moth wallpaper, drawn white on #050505
-(1-cicada.png) and in the #cfb1d3 dusty lavender accent with a soft glow (2-cicada-accent.png).
-Needs numpy and Pillow; Arista Pro ExtraLight is used for the preview when present.
+(1-cicada.png), in the #cfb1d3 dusty lavender accent with a soft glow (2-cicada-accent.png)
+and as 140x32 ASCII characters in the accent colour with a light glow (3-cicada-ascii.png).
+Needs numpy and Pillow; Arista Pro ExtraLight is used for the preview when present, and
+Consolas Bold for the ASCII wallpaper.
 """
 import os
 import numpy as np
@@ -80,6 +82,55 @@ def build_accent(m):
     return Image.fromarray(arr.astype(np.uint8), "RGB")
 
 
+def build_ascii(m):
+    """The cicada redrawn as a 140x32 ASCII grid in the accent colour with a soft glow."""
+    cols, rows = 140, 32
+    pitch_x, pitch_y = 7, 12
+    font_size = 12
+    ramp = " .:-=+*#%@"
+    gain, gamma = 1.9, 0.8
+    glow_strength, glow_radius = 0.65, 14
+    # 601, 1372 is the centre of the line-work bounding box in the stock source
+    cx, cy = 601, 1372
+    x0 = cx - (cols * pitch_x) // 2
+    y0 = cy - (rows * pitch_y) // 2
+
+    soft = blur(m, 0.8)
+    cells = np.zeros((rows, cols), dtype=np.float32)
+    for r in range(rows):
+        for c in range(cols):
+            cell = soft[y0 + r * pitch_y: y0 + (r + 1) * pitch_y, x0 + c * pitch_x: x0 + (c + 1) * pitch_x]
+            cells[r, c] = float(cell.mean()) if cell.size else 0.0
+    v = np.clip(cells * gain, 0.0, 1.0) ** gamma
+    idx = np.rint(v * (len(ramp) - 1)).astype(int)
+
+    bold = [r"C:\Windows\Fonts\consolab.ttf", r"C:\Windows\Fonts\courbd.ttf"]
+    f = font(bold, font_size)
+
+    # glow: blur the glyph mask and tint the floor toward the accent colour
+    layer = Image.new("L", (W, H), 0)
+    ld = ImageDraw.Draw(layer)
+    marks = []
+    for r in range(rows):
+        py = y0 + r * pitch_y + pitch_y // 2
+        for c in range(cols):
+            ch = ramp[idx[r, c]]
+            if ch == " ":
+                continue
+            px = x0 + c * pitch_x + pitch_x / 2.0
+            marks.append((px, py, ch))
+            ld.text((px, py), ch, font=f, fill=255, anchor="mm")
+    halo = np.clip(blur(np.asarray(layer, dtype=np.float32) / 255.0, glow_radius) * glow_strength, 0.0, 1.0)
+    img = np.full((H, W, 3), BASE, dtype=np.float32)
+    img = over(img, ACCENT, halo)
+    im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB")
+
+    d = ImageDraw.Draw(im)
+    for px, py, ch in marks:
+        d.text((px, py), ch, font=f, fill=ACCENT, anchor="mm")
+    return im
+
+
 def font(paths, size):
     for p in paths:
         if os.path.exists(p):
@@ -94,7 +145,7 @@ def tracked(d, x, y, text, f, fill, spacing):
     return x
 
 
-def make_preview(orig, accent):
+def make_preview(orig, accent, ascii_wp):
     PW, PH = 1600, 1000
     yy, xx = np.mgrid[0:PH, 0:PW].astype(np.float32)
     img = np.zeros((PH, PW, 3), dtype=np.float32)
@@ -164,12 +215,14 @@ def make_preview(orig, accent):
     d.text((x, 916), "from refact0r's midnight-discord, in the author's colours", font=f_small, fill=DIM)
     d.text((x, 946), "no pure black — #050505 is the floor", font=f_small, fill=(100, 94, 112))
 
-    # two phone mocks on the right
-    phone_w = 286
+    # three phone mocks on the right
+    phone_w = 250
     phone_h = round(phone_w * H / W)
-    top = 118
-    lefts = [946, 1262]
-    for wallpaper, left, selected in ((orig, lefts[0], False), (accent, lefts[1], True)):
+    gap = 24
+    top = 130
+    lefts = [766 + i * (phone_w + gap) for i in range(3)]
+    mocks = ((orig, "cicada", False), (accent, "cicada · accent", False), (ascii_wp, "cicada · ascii", True))
+    for (wallpaper, label, selected), left in zip(mocks, lefts):
         tile = wallpaper.resize((phone_w, phone_h), Image.LANCZOS).convert("RGBA")
         glow = Image.new("RGBA", (PW, PH), (0, 0, 0, 0))
         gd = ImageDraw.Draw(glow)
@@ -182,13 +235,12 @@ def make_preview(orig, accent):
         d = ImageDraw.Draw(im)
         outline = (104, 84, 118) if selected else (56, 48, 66)
         d.rounded_rectangle((left, top, left + phone_w - 1, top + phone_h - 1), radius=30, outline=outline, width=2)
-        label = "cicada · accent" if selected else "cicada"
         lw = d.textlength(label, font=f_small)
         d.text((left + (phone_w - lw) / 2, top + phone_h + 22), label, font=f_small, fill=ACCENT if selected else (180, 168, 190))
 
-    note = "both wallpapers are in backgrounds/"
+    note = "three wallpapers are in backgrounds/"
     nw = d.textlength(note, font=f_chip)
-    d.text(((lefts[0] + lefts[1] + phone_w) / 2 - nw / 2, top + phone_h + 62), note, font=f_chip, fill=DIM)
+    d.text(((lefts[0] + lefts[2] + phone_w) / 2 - nw / 2, top + phone_h + 62), note, font=f_chip, fill=DIM)
 
     path = os.path.join(REPO, "preview.png")
     im.convert("RGB").save(path, optimize=True)
@@ -209,4 +261,9 @@ if __name__ == "__main__":
     accent.save(p2, optimize=True)
     print("wallpaper:", p2, accent.size, os.path.getsize(p2), "bytes")
 
-    make_preview(orig, accent)
+    ascii_wp = build_ascii(mask)
+    p3 = os.path.join(REPO, "backgrounds", "3-cicada-ascii.png")
+    ascii_wp.save(p3, optimize=True)
+    print("wallpaper:", p3, ascii_wp.size, os.path.getsize(p3), "bytes")
+
+    make_preview(orig, accent, ascii_wp)
