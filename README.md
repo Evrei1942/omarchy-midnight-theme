@@ -7,9 +7,11 @@ rounded corners.
 
 ![Midnight](preview.png)
 
+<img src="docs/home.jpg" width="320" alt="Midnight on the Omalauncher home screen">
+
 ## Install
 
-In Omalauncher: **Style (оформление) → тема → `[ установить ]`** and paste:
+In Omalauncher: **оформление → тема → `[ установить ]`** and paste:
 
 ```
 https://github.com/Evrei1942/omarchy-midnight-theme
@@ -27,6 +29,7 @@ updates it from here.
 | `backgrounds/1-midnight.png` | 1220×2712 wallpaper: the skull from [Evrei1942/troll](https://github.com/Evrei1942/troll) (`WinLocker.svg`) in a lavender glow on `#050505` |
 | `backgrounds/2-void.png` | The same night sky without the skull — Midnight's `--background-image: off` |
 | `preview.png` | The card Omalauncher shows in its theme picker |
+| `docs/home.jpg` | Midnight on the home screen (POCO X6 5G, Omalauncher 1.22.0) |
 | `tools/make_assets.py` | The script that draws the wallpapers and preview |
 
 ## Palette
@@ -49,13 +52,17 @@ updates it from here.
 The theme carries colours and the wallpaper; the shape and spacing live in Omalauncher's
 style (`оформление` → below the wallpaper, or `style.toml` in `~/.config/omalauncher/style`):
 
-- **Corners** (`скругления`): `soft` (мягкие) — the 10 px–ish rounding of Discord's panels; `round` is bolder.
-- **Widget frame width** (`толщина рамки`): `0 dp` — Discord's `--border-thickness: 0px`. Outlines of
-  buttons and lists stay, in the `--active` colour.
-- **Opacity** (`непрозрачность`): `1` — flat solid `#0a0a0a` panels over the `#050505` wallpaper, like
+- **Corners** (`углы`): `мягкие` (soft) — the ~10 px rounding of Discord's panels; `скруглённые` is bolder.
+- **Widget frame width** (`виджеты` → `толщина рамки`): `0 dp` — Discord's `--border-thickness: 0px`.
+  Outlines of buttons and lists stay, in the `--active` colour.
+- **Density** (`плотность`): `1` — flat solid `#0a0a0a` panels over the `#050505` wallpaper, like
   `--bg-3` on `--bg-4`.
-- **Gaps in / out** (`отступы`): `4–6 dp` — Midnight's `--gap: 10px`, tightened for a phone.
-- **Frosted glass**: off, **Icon style** (`значки`): `монохромные` looks best in this palette.
+- **Gaps in / out** (`отступы внутри` / `отступы снаружи`): `6 dp` — Midnight's `--gap: 10px`,
+  tightened for a phone.
+- **Frosted glass** (`матовое стекло`): `выкл`; **Icons** (`значки`): `монохромные` looks best in
+  this palette.
+- **Screens** (`экраны`): `рамка` → `с отступом`, `толщина рамки` → `0 dp` — settings and stores sit
+  on the dark gap without a neon outline.
 
 The Discord font, Arista Pro ExtraLight, is proportional; Omalauncher's font picker only
 lists monospace families, so the launcher keeps its system monospace font.
