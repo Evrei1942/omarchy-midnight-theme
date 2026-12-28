@@ -3,7 +3,8 @@
 An Omarchy theme for [Omalauncher](https://github.com/SimonSchubert/omalauncher) made from
 [refact0r's midnight-discord](https://github.com/refact0r/midnight-discord), in the colours of
 my `midnight.theme.css`: maximally dark (nothing below `#050505`, no pure black), `#0a0a0a`
-panels, dusty lavender text and the `#f3d4f7` accent (`243, 212, 247`, Discord's `--text-2`).
+panels, dusty lavender text and a dusty lavender accent, `#cfb1d3` (`207, 177, 211`,
+hsl(293, 28%, 76%) — Discord's `--text-2` `#f3d4f7` toned down).
 
 ![Midnight](preview.png)
 
@@ -27,7 +28,7 @@ updates it from here.
 | --- | --- |
 | `colors.toml` | The palette — every value is taken from the Discord CSS, see the comments in the file |
 | `backgrounds/1-cicada.png` | 1220×2712 wallpaper: the stock HyperOS cicada in white on the `#050505` floor |
-| `backgrounds/2-cicada-accent.png` | The same cicada drawn in the `#f3d4f7` accent with a restrained plum halo — pick whichever you like in `обои` |
+| `backgrounds/2-cicada-accent.png` | The same cicada drawn in the `#cfb1d3` accent with a restrained plum halo — pick whichever you like in `обои` |
 | `preview.png` | The card Omalauncher shows in its theme picker (shows both wallpapers) |
 | `docs/home.jpg` | Midnight on the home screen, white cicada (POCO X6 5G, Omalauncher 1.22.0) |
 | `docs/home-accent.jpg` | The same home screen with the accent cicada wallpaper |
@@ -41,20 +42,21 @@ Omalauncher keeps only the root files and `backgrounds/*` from the tarball, so `
 
 | Role | Hex | Discord CSS |
 | --- | --- | --- |
-| Accent (links, active, icons) | `#f3d4f7` | `--text-2` hsl(293, 70%, 90%) — `243, 212, 247` |
+| Accent (links, active, icons) | `#cfb1d3` | `--text-2` hsl(293, 70%, 90%) dusted to hsl(293, 28%, 76%) — `207, 177, 211` |
 | Panels / widgets | `#0a0a0a` | `--bg-3` rgb(10, 10, 10) |
 | Wallpaper / gaps (the floor) | `#050505` | `--bg-4` rgb(5, 5, 5) |
 | Secondary surfaces | `#0f0f0f` | `--bg-2` rgb(15, 15, 15) |
 | Main text | `#efe9f1` | `--text-1` hsl(281, 24%, 93%) |
-| Headings, accent text | `#f3d4f7` | `--text-2` hsl(293, 70%, 90%) |
+| Headings, accent text | `#cfb1d3` | the same dusted `--text-2` |
 | Body text | `#ccb2cd` | `--text-3` hsl(298, 21%, 75%) |
 | Muted text, icon buttons | `#576175` | `--text-4` hsl(220, 15%, 40%) |
 | Borders, selection | `#1c2027` | `--active` hsla(220, 19%, 40%, 0.3) over `#050505` |
 | Online / idle / dnd / streaming | `#4ab494` / `#c9ab56` / `#da7d9b` / `#b38bd2` | `--green-2` / `--yellow-2` / `--red-2` / `--purple-2` |
 
-The CSS points `--accent-1` at `--blue-1`; here the accent is the author's `#f3d4f7` instead,
-so links, highlights and monochrome icons all take that colour. The status and ANSI colours
-keep the CSS values.
+The CSS points `--accent-1` at `--blue-1` and keeps `#f3d4f7` (`--text-2`) for headings; here
+the accent is a dustier lavender, `#cfb1d3`, derived from `--text-2` (same hue 293°, saturation
+70% → 28%, lightness 90% → 76%). Links, highlights and monochrome icons all take that colour.
+The status and ANSI colours keep the CSS values.
 
 ## To make Omalauncher look like the Discord theme
 
@@ -69,7 +71,7 @@ style (`оформление` → below the wallpaper, or `style.toml` in `~/.co
 - **Gaps in / out** (`отступы внутри` / `отступы снаружи`): `6 dp` — Midnight's `--gap: 10px`,
   tightened for a phone.
 - **Frosted glass** (`матовое стекло`): `выкл`; **Icons** (`значки`): `монохромные` — they turn
-  `#f3d4f7` in this palette.
+  `#cfb1d3` in this palette.
 - **Screens** (`экраны`): `рамка` → `с отступом`, `толщина рамки` → `0 dp` — settings and stores sit
   on the dark gap without a neon outline.
 
