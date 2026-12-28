@@ -1,28 +1,29 @@
-# Midnight — refact0r's midnight-discord theme, in the colours of the author's
-# midnight.theme.css, as an Omarchy / Omalauncher theme.
+# Midnight — refact0r's midnight-discord, in the colours of the author's
+# midnight.theme.css: maximally dark, with #050505 as the floor (no pure black),
+# #0a0a0a panels and the #f3d4f7 accent (Discord's --text-2).
 # Left: Omarchy colors.toml key. Right: the Discord CSS variable it comes from.
 
 mode = "dark"
 
 # Accent and states
-accent = "#24b2e8"              # --accent-1 = --blue-1  oklch(0.7176 0.1352 229.93)
-cursor = "#24b2e8"              # caret
-selection = "#1c2027"           # --active  hsla(220, 19%, 40%, 0.3) over #050505
+accent = "#f3d4f7"              # (243, 212, 247) = --text-2 hsl(293, 70%, 90%): links, active, icons
+cursor = "#f3d4f7"              # accent
+selection = "#1c2027"           # --active hsla(220, 19%, 40%, 0.3) over #050505
 selection_background = "#1c2027"
-selection_foreground = "#efe9f1"
+selection_foreground = "#f3d4f7"
 muted = "#1c2027"               # --border = --active: outlines, dividers, widget frames
 
-# Backgrounds (darkest to lightest)
-background = "#0a0a0a"          # --bg-3  rgb(10, 10, 10): panels, widgets, prompt bar
-dark_background = "#070707"     # between --bg-3 and --bg-4
-darker_background = "#050505"   # --bg-4  rgb(5, 5, 5): outermost background, wallpaper base
-lighter_background = "#0f0f0f"  # --bg-2  rgb(15, 15, 15): secondary surfaces, search bar, buttons
+# Backgrounds (darkest to lightest; #050505 is the floor, pure black is never used)
+darker_background = "#050505"   # --bg-4 rgb(5, 5, 5): outer background, gaps, wallpaper base
+dark_background = "#070707"     # between --bg-4 and --bg-3
+background = "#0a0a0a"          # --bg-3 rgb(10, 10, 10): panels, widgets, prompt bar
+lighter_background = "#0f0f0f"  # --bg-2 rgb(15, 15, 15): secondary surfaces, buttons
 
 # Text
-foreground = "#efe9f1"          # --text-1  hsl(281, 24%, 93%)  normally white text
-dark_foreground = "#576175"     # --text-4  hsl(220, 15%, 40%)  channels, icon buttons
-light_foreground = "#ccb2cd"    # --text-3  hsl(298, 21%, 75%)  normal body text
-bright_foreground = "#f3d4f7"   # --text-2  hsl(293, 70%, 90%)  headings, important text
+foreground = "#efe9f1"          # --text-1 hsl(281, 24%, 93%)  normally white text
+bright_foreground = "#f3d4f7"   # --text-2 hsl(293, 70%, 90%)  headings and important text
+light_foreground = "#ccb2cd"    # --text-3 hsl(298, 21%, 75%)  normal body text
+dark_foreground = "#576175"     # --text-4 hsl(220, 15%, 40%)  icon buttons and channels
 
 # Status and ANSI colours (the -2 row is the normal one, -1 the bright one)
 red = "#da7d9b"                 # --red-2    oklch(70% 0.12 0)    --dnd
