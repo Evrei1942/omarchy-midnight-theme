@@ -2,7 +2,7 @@
 """Builds the Midnight theme's wallpapers and preview card from tools/moth.png.
 
 The cicada is the stock HyperOS / MIUI moth wallpaper, drawn white on #050505
-(1-cicada.png) and in the #f3d4f7 accent with a lavender glow (2-cicada-accent.png).
+(1-cicada.png) and in the #cfb1d3 dusty lavender accent with a soft glow (2-cicada-accent.png).
 Needs numpy and Pillow; Arista Pro ExtraLight is used for the preview when present.
 """
 import os
@@ -15,7 +15,8 @@ REPO = os.path.dirname(HERE)
 W, H = 1220, 2712
 BASE = (5, 5, 5)          # #050505  --bg-4, darkest allowed colour
 BG2 = (15, 15, 15)        # #0f0f0f  --bg-2
-ACCENT = (243, 212, 247)  # #f3d4f7  --text-2, accent
+ACCENT = (207, 177, 211)  # #cfb1d3  --text-2 dusted to hsl(293, 28%, 76%), accent
+HALO = (156, 124, 172)    # #9c7cac  muted plum glow around the line work
 TEXT1 = (239, 233, 241)   # #efe9f1  --text-1
 TEXT3 = (204, 178, 205)   # #ccb2cd  --text-3
 PURPLE = (179, 139, 210)  # #b38bd2  --purple-2
@@ -57,18 +58,18 @@ def build_original(m):
 
 
 def build_accent(m):
-    """The same cicada in the #f3d4f7 accent, with a restrained plum halo."""
+    """The same cicada in the #cfb1d3 dusty accent, with a restrained plum halo."""
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     img = np.full((H, W, 3), BASE, dtype=np.float32)
 
     # broad, very dark plum wash behind the moth
-    wash = np.exp(-0.5 * (((xx - 610) / 430) ** 2 + ((yy - 1370) / 330) ** 2)) * 0.13
+    wash = np.exp(-0.5 * (((xx - 610) / 430) ** 2 + ((yy - 1370) / 330) ** 2)) * 0.11
     img = over(img, PURPLE, wash)
 
-    # tighter glow hugging the line work
+    # tighter glow hugging the line work (darker than the lines, so they still lead)
     halo = 0.58 * blur(m, 8) + 0.40 * blur(m, 22) + 0.26 * blur(m, 52)
     halo = np.clip(halo, 0.0, 1.0)
-    img = over(img, (212, 176, 232), halo * 0.82)
+    img = over(img, HALO, halo * 0.80)
 
     # the line work itself in the accent colour
     img = over(img, ACCENT, m)
@@ -131,20 +132,20 @@ def make_preview(orig, accent):
 
     d.line((x, 420, 706, 420), fill=(38, 33, 46), width=2)
     d.text((x, 444), "near-black #050505 · panels #0a0a0a", font=f_mono, fill=MUTED)
-    d.text((x, 476), "lavender accent #f3d4f7 · dusty text #ccb2cd", font=f_mono, fill=MUTED)
+    d.text((x, 476), "dusty lavender accent #cfb1d3 · body text #ccb2cd", font=f_mono, fill=MUTED)
 
     # palette chips: 4 x 2
     tracked(d, x, 546, "PALETTE", f_over, (150, 140, 160), 2.6)
     chips = [
         ("#050505", BASE), ("#0a0a0a", (10, 10, 10)), ("#0f0f0f", BG2), ("#1c2027", ACTIVE),
-        ("#576175", (87, 97, 117)), ("#ccb2cd", TEXT3), ("#f3d4f7", ACCENT), ("#efe9f1", TEXT1),
+        ("#576175", (87, 97, 117)), ("#ccb2cd", TEXT3), ("#cfb1d3", ACCENT), ("#efe9f1", TEXT1),
     ]
     size, gap = 84, 16
     for i, (lab, c) in enumerate(chips):
         bx = x + (i % 4) * (size + gap)
         by = 586 + (i // 4) * (size + 42)
         d.rounded_rectangle((bx, by, bx + size, by + size), radius=16, fill=c, outline=(46, 40, 54), width=2)
-        if lab == "#f3d4f7":
+        if c == ACCENT:
             d.rounded_rectangle((bx - 2, by - 2, bx + size + 2, by + size + 2), radius=18, outline=ACCENT, width=2)
         d.text((bx + 2, by + size + 8), lab, font=f_chip, fill=DIM)
 
@@ -156,9 +157,9 @@ def make_preview(orig, accent):
     im.alpha_composite(pill.filter(ImageFilter.GaussianBlur(18)))
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((px, py, px + pw, py + ph), radius=26, fill=ACCENT)
-    d.text((px + 18, py + 30), "accent", font=f_chip, fill=(92, 74, 102))
-    d.text((px + 18, py + 60), "#f3d4f7", font=f_pill, fill=TEXT_ON_ACCENT)
-    d.text((px + 4, py + ph + 14), "243, 212, 247", font=f_chip, fill=DIM)
+    d.text((px + 18, py + 30), "accent", font=f_chip, fill=(66, 52, 74))
+    d.text((px + 18, py + 60), "#cfb1d3", font=f_pill, fill=TEXT_ON_ACCENT)
+    d.text((px + 4, py + ph + 14), "207, 177, 211", font=f_chip, fill=DIM)
 
     d.text((x, 916), "from refact0r's midnight-discord, in the author's colours", font=f_small, fill=DIM)
     d.text((x, 946), "no pure black — #050505 is the floor", font=f_small, fill=(100, 94, 112))
