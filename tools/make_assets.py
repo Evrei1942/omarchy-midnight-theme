@@ -37,8 +37,8 @@ def build_wallpaper(with_skull: bool):
         img[:] += (255.0 - img) * g * (col / 255.0)
 
     # soft ambient light around the skull and faint rim lights in the corners
-    add_glow(PURPLE, 340, 1320, 400, 470, 0.26)
-    add_glow(CYAN, 360, 1350, 220, 260, 0.10)
+    add_glow(PURPLE, 610, 1480, 420, 470, 0.24)
+    add_glow(CYAN, 610, 1510, 230, 270, 0.09)
     add_glow(PURPLE, 1020, 2260, 380, 360, 0.09)
     add_glow(CYAN, 120, 300, 300, 340, 0.045)
 
@@ -47,12 +47,13 @@ def build_wallpaper(with_skull: bool):
     if with_skull:
         skull = Image.open(os.path.join(MID, "skull_white.png")).convert("RGBA")
         skull = skull.crop(skull.getchannel("A").getbbox())
-        target_h = 610
+        target_h = 590
         target_w = round(skull.width * target_h / skull.height)
         skull = skull.resize((target_w, target_h), Image.LANCZOS)
         mask = skull.getchannel("A")
 
-        cx, cy = 334, 1315
+        # centered in the gap between the widget grid and the dock strip
+        cx, cy = 610, 1490
         x0, y0 = cx - target_w // 2, cy - target_h // 2
 
         # halo behind the skull (blurred mask, pastel purple)
