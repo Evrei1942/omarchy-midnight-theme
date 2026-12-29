@@ -29,7 +29,7 @@ updates it from here.
 | `colors.toml` | The palette — every value is taken from the Discord CSS, see the comments in the file |
 | `backgrounds/1-cicada.png` | 1220×2712 wallpaper: the stock HyperOS cicada in white on the `#050505` floor |
 | `backgrounds/2-cicada-accent.png` | The same cicada drawn in the `#cfb1d3` accent with a restrained plum halo |
-| `backgrounds/3-cicada-ascii.png` | 1220×2712 wallpaper: the cicada typed out in 86×23 ASCII characters (Consolas Bold 22 px) in `#cfb1d3` on `#050505`, with a light glow — the third choice in `обои` |
+| `backgrounds/3-cicada-ascii.png` | 1220×2712 wallpaper: the cicada typed out in 49×13 huge, widely spaced ASCII characters (Consolas Bold 30 px, 22×34.5 px cells, glow 0.90 / 15 px) in `#cfb1d3` on `#050505` — the third choice in `обои` |
 | `preview.png` | The card Omalauncher shows in its theme picker (shows all three wallpapers) |
 | `docs/home.jpg` | Midnight on the home screen, white cicada (POCO X6 5G, Omalauncher 1.22.0) |
 | `docs/home-accent.jpg` | The same home screen with the accent cicada wallpaper |
