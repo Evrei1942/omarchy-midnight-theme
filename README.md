@@ -28,12 +28,13 @@ updates it from here.
 | --- | --- |
 | `colors.toml` | The palette — every value is taken from the Discord CSS, see the comments in the file |
 | `backgrounds/1-cicada.png` | 1220×2712 wallpaper: the stock HyperOS cicada in white on the `#050505` floor |
-| `backgrounds/2-cicada-accent.png` | The same cicada drawn in the `#cfb1d3` accent with a restrained plum halo — pick whichever you like in `обои` |
-| `preview.png` | The card Omalauncher shows in its theme picker (shows both wallpapers) |
+| `backgrounds/2-cicada-accent.png` | The same cicada drawn in the `#cfb1d3` accent with a restrained plum halo |
+| `backgrounds/3-cicada-ascii.png` | 1220×2712 wallpaper: the cicada typed out in 86×23 ASCII characters (Consolas Bold 22 px) in `#cfb1d3` on `#050505`, with a light glow — the third choice in `обои` |
+| `preview.png` | The card Omalauncher shows in its theme picker (shows all three wallpapers) |
 | `docs/home.jpg` | Midnight on the home screen, white cicada (POCO X6 5G, Omalauncher 1.22.0) |
 | `docs/home-accent.jpg` | The same home screen with the accent cicada wallpaper |
 | `tools/moth.png` | The stock 575×1278 cicada source, for `make_assets.py` |
-| `tools/make_assets.py` | The script that draws both wallpapers and the preview from `tools/moth.png` |
+| `tools/make_assets.py` | The script that draws all three wallpapers and the preview from `tools/moth.png` |
 
 Omalauncher keeps only the root files and `backgrounds/*` from the tarball, so `tools/` and
 `docs/` stay on GitHub and do not end up on the phone.
@@ -77,6 +78,14 @@ style (`оформление` → below the wallpaper, or `style.toml` in `~/.co
 
 The Discord font, Arista Pro ExtraLight, is proportional; Omalauncher's font picker only
 lists monospace families, so the launcher keeps its system monospace font.
+
+## Lock screen and Recents
+
+Omalauncher paints the theme wallpaper inside the launcher only; the lock screen and the
+recent-apps overview keep the phone's system wallpaper. To make them match, set the same
+`backgrounds/*.png` as the system wallpaper as well (for example, copy it to the phone and
+apply it from Gallery → **Set as wallpaper** → **Lock screen + Home screen**). Updating the
+theme does not change the system wallpaper.
 
 ## Credits
 
