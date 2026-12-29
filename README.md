@@ -33,7 +33,7 @@ updates it from here.
 | `preview.png` | The card Omalauncher shows in its theme picker (shows all three wallpapers) |
 | `docs/home.jpg` | Midnight on the home screen, white cicada (POCO X6 5G, Omalauncher 1.22.0) |
 | `docs/home-accent.jpg` | The same home screen with the accent cicada wallpaper |
-| `docs/home-ascii.jpg` | The same home screen with `3-cicada-ascii.png`, the chosen accent ASCII wallpaper |
+| `docs/home-ascii.jpg` | The same home screen with `3-cicada-ascii.png`, the chosen 49×13 accent ASCII wallpaper |
 | `docs/lock-ascii.jpg` | Lock screen showing the same ASCII wallpaper behind notifications |
 | `tools/moth.png` | The stock 575×1278 cicada source, for `make_assets.py` |
 | `tools/make_assets.py` | The script that draws all three wallpapers and the preview from `tools/moth.png` |
@@ -94,6 +94,12 @@ updates and wallpaper changes automatically. The same button also passes the the
 (accent first) to Android's system colours. The lock screen follows the home wallpaper by
 default (`экран блокировки → изображение`) and the service paints it from the same
 background file.
+
+Do not force-stop Omalauncher (or use MIUI's *Force stop*) while the live wallpaper is
+active: Android then clears the service and the phone falls back to its stock MIUI wallpaper.
+After `[ обновить ]` just go back to the home screen without force-stopping Omalauncher.
+If the live wallpaper was cleared anyway, tap `[ установить как обои android + системные цвета ]`
+again.
 
 A static alternative that does not follow theme updates: copy `backgrounds/*.png` to the
 phone and set it from Gallery → **Set as wallpaper** → **Lock screen + Home screen**.
