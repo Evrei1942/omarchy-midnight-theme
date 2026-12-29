@@ -3,9 +3,9 @@
 
 The cicada is the stock HyperOS / MIUI moth wallpaper, drawn white on #050505
 (1-cicada.png), in the #cfb1d3 dusty lavender accent with a soft glow (2-cicada-accent.png)
-and typed out as 86x23 big ASCII characters in the accent colour with a light glow
+and typed out as 49x13 huge, widely spaced ASCII characters in the accent colour with a glow
 (3-cicada-ascii.png). Needs numpy and Pillow; Arista Pro ExtraLight is used for the preview
-when present, and Consolas Bold 22 px for the ASCII wallpaper.
+when present, and Consolas Bold 30 px for the ASCII wallpaper.
 """
 import os
 import numpy as np
@@ -83,14 +83,14 @@ def build_accent(m):
 
 
 def build_ascii(m):
-    """The cicada typed out as an 86x23 ASCII grid: big 22 px glyphs in the accent colour, light glow."""
-    cols, rows = 86, 23
-    pitch_x, pitch_y = 12.6, 19.0
-    font_size = 22
+    """The cicada typed out as a 49x13 ASCII grid: huge 30 px glyphs with wide spacing, glow matched to the old dense ASCII."""
+    cols, rows = 49, 13
+    pitch_x, pitch_y = 22.0, 34.5
+    font_size = 30
     ramp = " .:-=+*#%@"
     gain, gamma = 1.9, 0.8
     sample_blur = 1.1
-    glow_strength, glow_radius = 0.45, 12
+    glow_strength, glow_radius = 0.90, 15
     # 602, 1373 is the centre of the line-work bounding box on the 1220x2712 canvas
     cx, cy = 602, 1373
     x0 = cx - (cols * pitch_x) / 2.0
