@@ -8,7 +8,7 @@ hsl(293, 28%, 76%) — Discord's `--text-2` `#f3d4f7` toned down).
 
 ![Midnight](preview.png)
 
-<img src="docs/home.jpg" width="320" alt="Midnight on the Omalauncher home screen"> <img src="docs/home-accent.jpg" width="320" alt="Midnight with the accent cicada wallpaper">
+<img src="docs/home.jpg" width="320" alt="Midnight on the Omalauncher home screen"> <img src="docs/home-accent.jpg" width="320" alt="Midnight with the accent cicada wallpaper"> <img src="docs/home-ascii.jpg" width="320" alt="Midnight with the ASCII cicada wallpaper">
 
 ## Install
 
@@ -33,6 +33,8 @@ updates it from here.
 | `preview.png` | The card Omalauncher shows in its theme picker (shows all three wallpapers) |
 | `docs/home.jpg` | Midnight on the home screen, white cicada (POCO X6 5G, Omalauncher 1.22.0) |
 | `docs/home-accent.jpg` | The same home screen with the accent cicada wallpaper |
+| `docs/home-ascii.jpg` | The same home screen with `3-cicada-ascii.png`, the chosen accent ASCII wallpaper |
+| `docs/lock-ascii.jpg` | Lock screen showing the same ASCII wallpaper behind notifications |
 | `tools/moth.png` | The stock 575×1278 cicada source, for `make_assets.py` |
 | `tools/make_assets.py` | The script that draws all three wallpapers and the preview from `tools/moth.png` |
 
@@ -82,10 +84,19 @@ lists monospace families, so the launcher keeps its system monospace font.
 ## Lock screen and Recents
 
 Omalauncher paints the theme wallpaper inside the launcher only; the lock screen and the
-recent-apps overview keep the phone's system wallpaper. To make them match, set the same
-`backgrounds/*.png` as the system wallpaper as well (for example, copy it to the phone and
-apply it from Gallery → **Set as wallpaper** → **Lock screen + Home screen**). Updating the
-theme does not change the system wallpaper.
+recent-apps overview take the phone's system wallpaper. Omalauncher can supply that
+wallpaper itself: under the wallpaper grid in **оформление → обои** tap
+**`[ установить как обои android + системные цвета ]`**, tap **«Установить как обои»** in
+Android's live-wallpaper preview (it shows **Omarchy**) and choose **«Главный экран и экран
+блокировки»**. Omalauncher's own wallpaper service then draws the theme background on the
+lock screen and behind the Recents cards, so they match the launcher and follow theme
+updates and wallpaper changes automatically. The same button also passes the theme palette
+(accent first) to Android's system colours. The lock screen follows the home wallpaper by
+default (`экран блокировки → изображение`) and the service paints it from the same
+background file.
+
+A static alternative that does not follow theme updates: copy `backgrounds/*.png` to the
+phone and set it from Gallery → **Set as wallpaper** → **Lock screen + Home screen**.
 
 ## Credits
 
