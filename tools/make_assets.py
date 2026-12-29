@@ -3,9 +3,9 @@
 
 The cicada is the stock HyperOS / MIUI moth wallpaper, drawn white on #050505
 (1-cicada.png), in the #cfb1d3 dusty lavender accent with a soft glow (2-cicada-accent.png)
-and as 140x32 ASCII characters in the accent colour with a light glow (3-cicada-ascii.png).
-Needs numpy and Pillow; Arista Pro ExtraLight is used for the preview when present, and
-Consolas Bold for the ASCII wallpaper.
+and typed out as 86x23 big ASCII characters in the accent colour with a light glow
+(3-cicada-ascii.png). Needs numpy and Pillow; Arista Pro ExtraLight is used for the preview
+when present, and Consolas Bold 22 px for the ASCII wallpaper.
 """
 import os
 import numpy as np
@@ -83,23 +83,26 @@ def build_accent(m):
 
 
 def build_ascii(m):
-    """The cicada redrawn as a 140x32 ASCII grid in the accent colour with a soft glow."""
-    cols, rows = 140, 32
-    pitch_x, pitch_y = 7, 12
-    font_size = 12
+    """The cicada typed out as an 86x23 ASCII grid: big 22 px glyphs in the accent colour, light glow."""
+    cols, rows = 86, 23
+    pitch_x, pitch_y = 12.6, 19.0
+    font_size = 22
     ramp = " .:-=+*#%@"
     gain, gamma = 1.9, 0.8
-    glow_strength, glow_radius = 0.65, 14
-    # 601, 1372 is the centre of the line-work bounding box in the stock source
-    cx, cy = 601, 1372
-    x0 = cx - (cols * pitch_x) // 2
-    y0 = cy - (rows * pitch_y) // 2
+    sample_blur = 1.1
+    glow_strength, glow_radius = 0.45, 12
+    # 602, 1373 is the centre of the line-work bounding box on the 1220x2712 canvas
+    cx, cy = 602, 1373
+    x0 = cx - (cols * pitch_x) / 2.0
+    y0 = cy - (rows * pitch_y) / 2.0
 
-    soft = blur(m, 0.8)
+    soft = blur(m, sample_blur)
     cells = np.zeros((rows, cols), dtype=np.float32)
     for r in range(rows):
+        ys, ye = int(round(y0 + r * pitch_y)), int(round(y0 + (r + 1) * pitch_y))
         for c in range(cols):
-            cell = soft[y0 + r * pitch_y: y0 + (r + 1) * pitch_y, x0 + c * pitch_x: x0 + (c + 1) * pitch_x]
+            xs, xe = int(round(x0 + c * pitch_x)), int(round(x0 + (c + 1) * pitch_x))
+            cell = soft[ys:ye, xs:xe]
             cells[r, c] = float(cell.mean()) if cell.size else 0.0
     v = np.clip(cells * gain, 0.0, 1.0) ** gamma
     idx = np.rint(v * (len(ramp) - 1)).astype(int)
@@ -107,24 +110,27 @@ def build_ascii(m):
     bold = [r"C:\Windows\Fonts\consolab.ttf", r"C:\Windows\Fonts\courbd.ttf"]
     f = font(bold, font_size)
 
-    # glow: blur the glyph mask and tint the floor toward the accent colour
-    layer = Image.new("L", (W, H), 0)
-    ld = ImageDraw.Draw(layer)
+    # glyph centres snapped to the cell centres (half-pixel grid because the pitches are floats)
     marks = []
     for r in range(rows):
-        py = y0 + r * pitch_y + pitch_y // 2
+        py = y0 + r * pitch_y + pitch_y / 2.0
         for c in range(cols):
             ch = ramp[idx[r, c]]
             if ch == " ":
                 continue
-            px = x0 + c * pitch_x + pitch_x / 2.0
-            marks.append((px, py, ch))
-            ld.text((px, py), ch, font=f, fill=255, anchor="mm")
+            marks.append((x0 + c * pitch_x + pitch_x / 2.0, py, ch))
+
+    # glow: blur the glyph mask and tint the #050505 floor toward the accent colour
+    layer = Image.new("L", (W, H), 0)
+    ld = ImageDraw.Draw(layer)
+    for px, py, ch in marks:
+        ld.text((px, py), ch, font=f, fill=255, anchor="mm")
     halo = np.clip(blur(np.asarray(layer, dtype=np.float32) / 255.0, glow_radius) * glow_strength, 0.0, 1.0)
     img = np.full((H, W, 3), BASE, dtype=np.float32)
     img = over(img, ACCENT, halo)
     im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB")
 
+    # crisp glyphs on top, in the accent colour
     d = ImageDraw.Draw(im)
     for px, py, ch in marks:
         d.text((px, py), ch, font=f, fill=ACCENT, anchor="mm")
