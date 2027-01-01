@@ -1,18 +1,18 @@
 # Midnight — refact0r's midnight-discord, in the colours of the author's
-# midnight.theme.css: maximally dark, with #050505 as the floor (no pure black),
-# #0a0a0a panels and a dusty lavender accent, #cfb1d3 (Discord's --text-2,
-# hsl(293, 70%, 90%) #f3d4f7, toned down to hsl(293, 28%, 76%)).
-# Left: Omarchy colors.toml key. Right: the Discord CSS variable it comes from.
+# midnight.theme.css, tuned to the Dusty Amethyst palette: maximally dark,
+# with #050505 as the floor (no pure black), #0a0a0a panels and a darker,
+# dustier amethyst accent, #a98fbd (hsl(274, 26%, 65%)).
+# Left: Omarchy colors.toml key. Right: what it replaces in the Discord CSS.
 
 mode = "dark"
 
 # Accent and states
-accent = "#cfb1d3"              # (207, 177, 211) = --text-2 dusted to hsl(293, 28%, 76%): links, active, icons
-cursor = "#cfb1d3"              # accent
-selection = "#1c2027"           # --active hsla(220, 19%, 40%, 0.3) over #050505
-selection_background = "#1c2027"
-selection_foreground = "#cfb1d3"
-muted = "#1c2027"               # --border = --active: outlines, dividers, widget frames
+accent = "#a98fbd"              # (169, 143, 189) = dusty amethyst hsl(274, 26%, 65%): links, active, icons
+cursor = "#a98fbd"              # accent
+selection = "#221d26"           # accent-tinted dark surface, hsl(273, 13%, 13%)
+selection_background = "#221d26"
+selection_foreground = "#a98fbd"
+muted = "#221d26"               # outlines, dividers, widget frames
 
 # Backgrounds (darkest to lightest; #050505 is the floor, pure black is never used)
 darker_background = "#050505"   # --bg-4 rgb(5, 5, 5): outer background, gaps, wallpaper base
@@ -21,12 +21,13 @@ background = "#0a0a0a"          # --bg-3 rgb(10, 10, 10): panels, widgets, promp
 lighter_background = "#0f0f0f"  # --bg-2 rgb(15, 15, 15): secondary surfaces, buttons
 
 # Text
-foreground = "#efe9f1"          # --text-1 hsl(281, 24%, 93%)  normally white text
-bright_foreground = "#cfb1d3"   # --text-2 dusted (was #f3d4f7)  headings and important text
-light_foreground = "#ccb2cd"    # --text-3 hsl(298, 21%, 75%)  normal body text
-dark_foreground = "#576175"     # --text-4 hsl(220, 15%, 40%)  icon buttons and channels
+foreground = "#edeaf1"          # --text-1 toned to hsl(266, 20%, 93%)  normally white text
+bright_foreground = "#a98fbd"   # --text-2 dusted to dusty amethyst  headings and important text
+light_foreground = "#af98bd"    # --text-3 toned to hsl(277, 22%, 67%)  normal body text
+dark_foreground = "#6e667a"     # --text-4 tinted to hsl(264, 9%, 44%)  icon buttons and channels
 
 # Status and ANSI colours (the -2 row is the normal one, -1 the bright one)
+# Kept from the midnight-discord CSS:
 red = "#da7d9b"                 # --red-2    oklch(70% 0.12 0)    --dnd
 bright_red = "#ec8dab"          # --red-1    oklch(75% 0.12 0)
 yellow = "#c9ab56"              # --yellow-2 oklch(75% 0.11 90)   --idle

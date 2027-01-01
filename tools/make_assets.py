@@ -2,7 +2,7 @@
 """Builds the Midnight theme's wallpapers and preview card from tools/moth.png.
 
 The cicada is the stock HyperOS / MIUI moth wallpaper, drawn white on #050505
-(1-cicada.png), in the #cfb1d3 dusty lavender accent with a soft glow (2-cicada-accent.png)
+(1-cicada.png), in the #a98fbd dusty amethyst accent with a soft glow (2-cicada-accent.png)
 and typed out as 49x13 huge, widely spaced ASCII characters in the accent colour with a glow
 (3-cicada-ascii.png). Needs numpy and Pillow; Arista Pro ExtraLight is used for the preview
 when present, and Consolas Bold 30 px for the ASCII wallpaper.
@@ -17,13 +17,13 @@ REPO = os.path.dirname(HERE)
 W, H = 1220, 2712
 BASE = (5, 5, 5)          # #050505  --bg-4, darkest allowed colour
 BG2 = (15, 15, 15)        # #0f0f0f  --bg-2
-ACCENT = (207, 177, 211)  # #cfb1d3  --text-2 dusted to hsl(293, 28%, 76%), accent
-HALO = (156, 124, 172)    # #9c7cac  muted plum glow around the line work
-TEXT1 = (239, 233, 241)   # #efe9f1  --text-1
-TEXT3 = (204, 178, 205)   # #ccb2cd  --text-3
-PURPLE = (179, 139, 210)  # #b38bd2  --purple-2
-ACTIVE = (28, 32, 39)     # #1c2027  --active over #050505
-MUTED = (121, 128, 145)   # --text-4 lifted for contrast, as Omalauncher renders it
+ACCENT = (169, 143, 189)  # #a98fbd  --text-2 shifted to dusty amethyst hsl(274, 26%, 65%), accent
+HALO = (112, 95, 145)     # #705f91  muted amethyst glow around the line work
+TEXT1 = (237, 234, 241)   # #edeaf1  --text-1
+TEXT3 = (175, 152, 189)   # #af98bd  --text-3
+PURPLE = (122, 99, 191)   # #7a63bf  accent wash
+ACTIVE = (34, 29, 38)     # #221d26  accent-tinted active over #050505
+MUTED = (138, 135, 148)   # secondary label grey, lifted for contrast
 DIM = (126, 119, 138)
 TEXT_ON_ACCENT = (5, 5, 5)  # --text-0 = --bg-4
 
@@ -60,11 +60,11 @@ def build_original(m):
 
 
 def build_accent(m):
-    """The same cicada in the #cfb1d3 dusty accent, with a restrained plum halo."""
+    """The same cicada in the #a98fbd dusty amethyst accent, with a restrained amethyst halo."""
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     img = np.full((H, W, 3), BASE, dtype=np.float32)
 
-    # broad, very dark plum wash behind the moth
+    # broad, very dark amethyst wash behind the moth
     wash = np.exp(-0.5 * (((xx - 610) / 430) ** 2 + ((yy - 1370) / 330) ** 2)) * 0.11
     img = over(img, PURPLE, wash)
 
@@ -189,13 +189,13 @@ def make_preview(orig, accent, ascii_wp):
 
     d.line((x, 420, 706, 420), fill=(38, 33, 46), width=2)
     d.text((x, 444), "near-black #050505 · panels #0a0a0a", font=f_mono, fill=MUTED)
-    d.text((x, 476), "dusty lavender accent #cfb1d3 · body text #ccb2cd", font=f_mono, fill=MUTED)
+    d.text((x, 476), "dusty amethyst accent #a98fbd · body text #af98bd", font=f_mono, fill=MUTED)
 
     # palette chips: 4 x 2
     tracked(d, x, 546, "PALETTE", f_over, (150, 140, 160), 2.6)
     chips = [
-        ("#050505", BASE), ("#0a0a0a", (10, 10, 10)), ("#0f0f0f", BG2), ("#1c2027", ACTIVE),
-        ("#576175", (87, 97, 117)), ("#ccb2cd", TEXT3), ("#cfb1d3", ACCENT), ("#efe9f1", TEXT1),
+        ("#050505", BASE), ("#0a0a0a", (10, 10, 10)), ("#0f0f0f", BG2), ("#221d26", ACTIVE),
+        ("#6e667a", (110, 102, 122)), ("#af98bd", TEXT3), ("#a98fbd", ACCENT), ("#edeaf1", TEXT1),
     ]
     size, gap = 84, 16
     for i, (lab, c) in enumerate(chips):
@@ -215,8 +215,8 @@ def make_preview(orig, accent, ascii_wp):
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((px, py, px + pw, py + ph), radius=26, fill=ACCENT)
     d.text((px + 18, py + 30), "accent", font=f_chip, fill=(66, 52, 74))
-    d.text((px + 18, py + 60), "#cfb1d3", font=f_pill, fill=TEXT_ON_ACCENT)
-    d.text((px + 4, py + ph + 14), "207, 177, 211", font=f_chip, fill=DIM)
+    d.text((px + 18, py + 60), "#a98fbd", font=f_pill, fill=TEXT_ON_ACCENT)
+    d.text((px + 4, py + ph + 14), "169, 143, 189", font=f_chip, fill=DIM)
 
     d.text((x, 916), "from refact0r's midnight-discord, in the author's colours", font=f_small, fill=DIM)
     d.text((x, 946), "no pure black — #050505 is the floor", font=f_small, fill=(100, 94, 112))
